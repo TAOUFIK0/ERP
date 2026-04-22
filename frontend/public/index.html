@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP System - Interface d'Administration</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .header { background: #2c3e50; color: white; padding: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .nav { display: flex; gap: 2rem; margin-top: 1rem; }
+        .nav-item { background: #34495e; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; transition: background 0.3s; }
+        .nav-item:hover { background: #3498db; }
+        .nav-item.active { background: #3498db; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 2rem; }
+        .card { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .card h3 { color: #2c3e50; margin-bottom: 1rem; }
+        .stats { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+        .stat { text-align: center; }
+        .stat-number { font-size: 2rem; font-weight: bold; color: #3498db; }
+        .table-container { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #2c3e50; color: white; padding: 1rem; text-align: left; }
+        td { padding: 1rem; border-bottom: 1px solid #eee; }
+        tr:hover { background: #f8f9fa; }
+        .btn { background: #3498db; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; }
+        .btn:hover { background: #2980b9; }
+        .btn-success { background: #27ae60; }
+        .btn-success:hover { background: #219a52; }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        .hidden { display: none; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #2c3e50; }
+        .form-group input, .form-group select { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { background: white; margin: 5% auto; padding: 2rem; border-radius: 8px; max-width: 500px; }
+        .close { float: right; font-size: 1.5rem; cursor: pointer; }
+        .status-badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+        .status-active { background: #d4edda; color: #155724; }
+        .status-inactive { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏢 Système ERP - Interface d'Administration</h1>
+        <div class="nav">
+            <div class="nav-item active" onclick="showSection('dashboard')">Tableau de Bord</div>
+            <div class="nav-item" onclick="showSection('products')">Produits</div>
+            <div class="nav-item" onclick="showSection('customers')">Clients</div>
+            <div class="nav-item" onclick="showSection('invoices')">Factures</div>
+            <div class="nav-item" onclick="showSection('reports')">Rapports</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard -->
+        <div id="dashboard" class="section">
+            <div class="dashboard">
+                <div class="card">
+                    <h3>📦 Inventaire</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-number" id="totalProducts">-</div>
+                            <div>Produits Total</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number" id="lowStock">-</div>
+                            <div>Stock Faible</div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="showSection('products')">Gérer l'Inventaire</button>
+                </div>
+
+                <div class="card">
+                    <h3>👥 Clients</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-number" id="totalCustomers">-</div>
+                            <div>Clients Total</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number" id="activeCustomers">-</div>
+                            <div>Actifs</div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="showSection('customers')">Gérer les Clients</button>
+                </div>
+
+                <div class="card">
+                    <h3>💰 Ventes</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-number" id="totalSales">-</div>
+                            <div>Ventes Totales</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number" id="monthlyRevenue">-</div>
+                            <div>CA Mensuel</div>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="showSection('invoices')">Voir les Factures</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div id="products" class="section hidden">
+            <div class="card">
+                <h3>Gestion des Produits</h3>
+                <button class="btn btn-success" onclick="openModal('productModal')">+ Nouveau Produit</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Prix</th>
+                            <th>Quantité</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable">
+                        <!-- Données chargées via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customers Section -->
+        <div id="customers" class="section hidden">
+            <div class="card">
+                <h3>Gestion des Clients</h3>
+                <button class="btn btn-success" onclick="openModal('customerModal')">+ Nouveau Client</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTable">
+                        <!-- Données chargées via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Invoices Section -->
+        <div id="invoices" class="section hidden">
+            <div class="card">
+                <h3>Gestion des Factures</h3>
+                <button class="btn btn-success" onclick="openModal('invoiceModal')">+ Nouvelle Facture</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client</th>
+                            <th>Date</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesTable">
+                        <!-- Données chargées via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports" class="section hidden">
+            <div class="card">
+                <h3>Rapports et Analyses</h3>
+                <p>Générateur de rapports en cours de développement...</p>
+                <div style="margin-top: 2rem;">
+                    <button class="btn">Rapport Mensuel</button>
+                    <button class="btn">Analyse des Ventes</button>
+                    <button class="btn">Rapport d'Inventaire</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="productModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('productModal')">&times;</span>
+            <h3>Nouveau Produit</h3>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>Nom du produit:</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Prix:</label>
+                    <input type="number" id="productPrice" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantité:</label>
+                    <input type="number" id="productQuantity" required>
+                </div>
+                <button type="submit" class="btn btn-success">Ajouter</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let products = [];
+        let customers = [];
+        let invoices = [];
+
+        // Fonction pour afficher/masquer les sections
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(sectionName).classList.remove('hidden');
+            event.target.classList.add('active');
+            
+            if (sectionName === 'dashboard') {
+                loadDashboard();
+            } else if (sectionName === 'products') {
+                loadProducts();
+            } else if (sectionName === 'customers') {
+                loadCustomers();
+            } else if (sectionName === 'invoices') {
+                loadInvoices();
+            }
+        }
+
+        // Chargement des données
+        async function loadProducts() {
+            try {
+                const response = await fetch('http://localhost:8080/api/products');
+                products = await response.json();
+                updateProductsTable();
+            } catch (error) {
+                console.error('Erreur chargement produits:', error);
+                // Données de démonstration si l'API ne répond pas
+                products = [
+                    {id: 1, name: 'Ordinateur Portable', price: 899.99, quantity: 50},
+                    {id: 2, name: 'Souris', price: 29.99, quantity: 200},
+                    {id: 3, name: 'Clavier', price: 79.99, quantity: 150}
+                ];
+                updateProductsTable();
+            }
+        }
+
+        async function loadCustomers() {
+            try {
+                const response = await fetch('http://localhost:8080/api/customers');
+                customers = await response.json();
+                updateCustomersTable();
+            } catch (error) {
+                console.error('Erreur chargement clients:', error);
+                customers = [
+                    {id: 1, name: 'Client A', email: 'clienta@example.com', phone: '123456789'},
+                    {id: 2, name: 'Client B', email: 'clientb@example.com', phone: '987654321'}
+                ];
+                updateCustomersTable();
+            }
+        }
+
+        async function loadInvoices() {
+            // Données simulées pour les factures
+            invoices = [
+                {id: 1, customer: 'Client A', date: '2024-01-15', amount: 1299.99, status: 'Payée'},
+                {id: 2, customer: 'Client B', date: '2024-01-20', amount: 459.98, status: 'En attente'}
+            ];
+            updateInvoicesTable();
+        }
+
+        function loadDashboard() {
+            loadProducts().then(() => {
+                document.getElementById('totalProducts').textContent = products.length;
+                document.getElementById('lowStock').textContent = products.filter(p => p.quantity < 100).length;
+            });
+            
+            loadCustomers().then(() => {
+                document.getElementById('totalCustomers').textContent = customers.length;
+                document.getElementById('activeCustomers').textContent = customers.length;
+            });
+
+            document.getElementById('totalSales').textContent = '125';
+            document.getElementById('monthlyRevenue').textContent = '15.2K€';
+        }
+
+        // Mise à jour des tableaux
+        function updateProductsTable() {
+            const tbody = document.getElementById('productsTable');
+            tbody.innerHTML = products.map(product => `
+                <tr>
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>${product.price}€</td>
+                    <td>${product.quantity}</td>
+                    <td><span class="status-badge ${product.quantity > 100 ? 'status-active' : 'status-inactive'}">${product.quantity > 100 ? 'En stock' : 'Stock faible'}</span></td>
+                    <td>
+                        <button class="btn" onclick="editProduct(${product.id})">Modifier</button>
+                        <button class="btn btn-danger" onclick="deleteProduct(${product.id})">Supprimer</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateCustomersTable() {
+            const tbody = document.getElementById('customersTable');
+            tbody.innerHTML = customers.map(customer => `
+                <tr>
+                    <td>${customer.id}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td><span class="status-badge status-active">Actif</span></td>
+                    <td>
+                        <button class="btn" onclick="editCustomer(${customer.id})">Modifier</button>
+                        <button class="btn btn-danger" onclick="deleteCustomer(${customer.id})">Supprimer</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateInvoicesTable() {
+            const tbody = document.getElementById('invoicesTable');
+            tbody.innerHTML = invoices.map(invoice => `
+                <tr>
+                    <td>${invoice.id}</td>
+                    <td>${invoice.customer}</td>
+                    <td>${invoice.date}</td>
+                    <td>${invoice.amount}€</td>
+                    <td><span class="status-badge ${invoice.status === 'Payée' ? 'status-active' : 'status-inactive'}">${invoice.status}</span></td>
+                    <td>
+                        <button class="btn" onclick="viewInvoice(${invoice.id})">Voir</button>
+                        <button class="btn btn-danger" onclick="deleteInvoice(${invoice.id})">Supprimer</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Gestion des modales
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Actions sur les données
+        function editProduct(id) {
+            alert('Modification du produit ID: ' + id + ' (à implémenter)');
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit?')) {
+                products = products.filter(p => p.id !== id);
+                updateProductsTable();
+            }
+        }
+
+        function editCustomer(id) {
+            alert('Modification du client ID: ' + id + ' (à implémenter)');
+        }
+
+        function deleteCustomer(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce client?')) {
+                customers = customers.filter(c => c.id !== id);
+                updateCustomersTable();
+            }
+        }
+
+        function viewInvoice(id) {
+            alert('Affichage de la facture ID: ' + id + ' (à implémenter)');
+        }
+
+        function deleteInvoice(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette facture?')) {
+                invoices = invoices.filter(i => i.id !== id);
+                updateInvoicesTable();
+            }
+        }
+
+        // Gestion des formulaires
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newProduct = {
+                id: products.length + 1,
+                name: document.getElementById('productName').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                quantity: parseInt(document.getElementById('productQuantity').value)
+            };
+            products.push(newProduct);
+            updateProductsTable();
+            closeModal('productModal');
+            this.reset();
+        });
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>

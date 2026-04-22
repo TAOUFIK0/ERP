@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP - Système de Gestion d'Entreprise</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: #1976d2; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .nav { display: flex; gap: 20px; margin-top: 10px; }
+        .nav-item { background: rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        .nav-item:hover { background: rgba(255,255,255,0.3); }
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .card h3 { color: #1976d2; margin-bottom: 15px; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+        .stat { text-align: center; padding: 15px; background: #f8f9fa; border-radius: 6px; }
+        .stat-number { font-size: 24px; font-weight: bold; color: #1976d2; }
+        .stat-label { font-size: 14px; color: #666; margin-top: 5px; }
+        .btn { background: #1976d2; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        .btn:hover { background: #1565c0; }
+        .login-form { max-width: 400px; margin: 100px auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #333; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; }
+        .alert { padding: 15px; margin-bottom: 20px; border-radius: 4px; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page">
+        <div class="login-form">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #1976d2;">🏢 ERP System</h2>
+            <div class="alert alert-info">
+                <strong>Comptes de test :</strong><br>
+                Admin: admin / admin123<br>
+                Manager: manager / manager123<br>
+                User: user / user123
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Nom d'utilisateur</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Se connecter</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="hidden">
+        <div class="container">
+            <div class="header">
+                <h1>🏢 Système ERP - Gestion d'Entreprise</h1>
+                <p>Bienvenue dans votre système de gestion intégré</p>
+                <div class="nav">
+                    <div class="nav-item" onclick="showPage('dashboard')">📊 Tableau de bord</div>
+                    <div class="nav-item" onclick="showPage('products')">📦 Produits</div>
+                    <div class="nav-item" onclick="showPage('customers')">👥 Clients</div>
+                    <div class="nav-item" onclick="showPage('invoices')">🧾 Factures</div>
+                    <div class="nav-item" onclick="logout()">🚪 Déconnexion</div>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard" class="page">
+                <div class="dashboard">
+                    <div class="card">
+                        <h3>📊 Statistiques Générales</h3>
+                        <div class="stats">
+                            <div class="stat">
+                                <div class="stat-number">45</div>
+                                <div class="stat-label">Produits</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-number">28</div>
+                                <div class="stat-label">Clients</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-number">156</div>
+                                <div class="stat-label">Factures</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-number">€89,450</div>
+                                <div class="stat-label">Chiffre d'affaires</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>🚨 Alertes</h3>
+                        <div class="alert alert-info">5 produits en rupture de stock</div>
+                        <div class="alert alert-info">3 factures en retard</div>
+                        <button class="btn">Voir toutes les alertes</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>📈 Ventes Récentes</h3>
+                        <p><strong>Facture #2024-001</strong> - TechCorp Solutions - €2,500</p>
+                        <p><strong>Facture #2024-002</strong> - Digital Innovations - €1,800</p>
+                        <p><strong>Facture #2024-003</strong> - Global Systems - €3,200</p>
+                        <button class="btn">Voir toutes les ventes</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products -->
+            <div id="products" class="page hidden">
+                <div class="card">
+                    <h3>📦 Gestion des Produits</h3>
+                    <button class="btn" style="margin-bottom: 20px;">➕ Nouveau Produit</button>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8f9fa;">
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Nom</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">SKU</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Prix</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Stock</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">Laptop Dell XPS 13</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">DELL-XPS13</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">€1,299.99</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">15</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">
+                                    <button class="btn" style="font-size: 12px; padding: 5px 10px;">✏️ Modifier</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">Souris Logitech MX Master 3</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">LOG-MX3</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">€99.99</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6; color: red;">2</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">
+                                    <button class="btn" style="font-size: 12px; padding: 5px 10px;">✏️ Modifier</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customers -->
+            <div id="customers" class="page hidden">
+                <div class="card">
+                    <h3>👥 Gestion des Clients</h3>
+                    <button class="btn" style="margin-bottom: 20px;">➕ Nouveau Client</button>
+                    <div style="display: grid; gap: 15px;">
+                        <div style="padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+                            <h4>TechCorp Solutions</h4>
+                            <p>📧 contact@techcorp.com | 📞 +33 1 23 45 67 89</p>
+                            <p>📍 123 Avenue des Champs-Élysées, Paris</p>
+                        </div>
+                        <div style="padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+                            <h4>Digital Innovations</h4>
+                            <p>📧 info@digital-innovations.com | 📞 +33 4 56 78 90 12</p>
+                            <p>📍 456 Rue de la République, Lyon</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoices -->
+            <div id="invoices" class="page hidden">
+                <div class="card">
+                    <h3>🧾 Gestion des Factures</h3>
+                    <button class="btn" style="margin-bottom: 20px;">➕ Nouvelle Facture</button>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8f9fa;">
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">N° Facture</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Client</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Montant</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Statut</th>
+                                <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">INV-2024-001</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">TechCorp Solutions</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">€2,500.00</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;"><span style="background: #d4edda; color: #155724; padding: 4px 8px; border-radius: 4px;">Payée</span></td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">
+                                    <button class="btn" style="font-size: 12px; padding: 5px 10px;">👁️ Voir</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">INV-2024-002</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">Digital Innovations</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">€1,800.00</td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;"><span style="background: #fff3cd; color: #856404; padding: 4px 8px; border-radius: 4px;">En attente</span></td>
+                                <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">
+                                    <button class="btn" style="font-size: 12px; padding: 5px 10px;">👁️ Voir</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Users database
+        const users = {
+            'admin': { password: 'admin123', role: 'admin', name: 'Administrateur' },
+            'manager': { password: 'manager123', role: 'manager', name: 'Manager' },
+            'user': { password: 'user123', role: 'user', name: 'Utilisateur' }
+        };
+
+        // Login functionality
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (users[username] && users[username].password === password) {
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                sessionStorage.setItem('currentUser', username);
+                showPage('dashboard');
+            } else {
+                alert('Nom d\'utilisateur ou mot de passe incorrect');
+            }
+        });
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Check if user is already logged in
+        if (sessionStorage.getItem('currentUser')) {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            showPage('dashboard');
+        }
+    </script>
+</body>
+</html>
